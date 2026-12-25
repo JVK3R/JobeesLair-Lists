@@ -36,6 +36,15 @@ jobs:
         run: node builder/tools/catalog/ratings.mjs
       - name: Build the live catalog
         run: node builder/tools/catalog/live-feed.mjs
+      # 1.0: the details the catalog lacks (ps5/meta.jlx), from the store and Steam, asked only from here; the covers only
+      # Sony serves are copied to art.jobees.org with ART_KEY.
+      # Never in the way of the live catalog: a failure here is logged and the job goes on to commit.
+      - name: Fill in the catalog's missing details
+        continue-on-error: true
+        run: |
+          if [ -f builder/tools/catalog/meta.mjs ]; then node builder/tools/catalog/meta.mjs; else echo "No details builder on JobeesLair's main yet."; fi
+        env:
+          ART_KEY: ${{ secrets.ART_KEY }}
       - name: Commit what changed
         run: |
           if [ -z "$(git status --porcelain -- ps5/)" ]; then echo "Nothing new."; exit 0; fi
